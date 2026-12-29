@@ -224,7 +224,7 @@ class StudentController extends Controller
 
     public function trashed(Request $request)
     {
-        $students = Student::onlyTrashed()
+        $students = Student::withTrashed()
             ->select(
                 'id',
                 'student_name',
@@ -289,7 +289,6 @@ class StudentController extends Controller
         return view('adminpanel.students.student-view-page', compact('getStudent'));
     }
 
-    // Excel Export
     public function exportExcel(Request $request)
     {
         $students = $this->getExportStudents($request);
@@ -300,7 +299,6 @@ class StudentController extends Controller
         );
     }
 
-    // PDF Export
     public function exportPdf(Request $request)
     {
         $students = $this->getExportStudents($request);

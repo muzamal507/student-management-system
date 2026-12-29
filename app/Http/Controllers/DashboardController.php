@@ -18,14 +18,14 @@ class DashboardController extends Controller
         // Inactive students
         $inactiveStudents = Student::where('status', 'inactive')->count();
 
-        // Trashed students
-        $trashedStudents = Student::onlyTrashed()->count();
+        // Recent Registered students
+        $recentStudents = Student::where('created_at', '>=', now()->subDays(7))->count();
 
         return view('adminpanel.dashboard', compact(
             'totalStudents',
             'activeStudents',
             'inactiveStudents',
-            'trashedStudents'
+            'recentStudents'
         ));
     }
 }

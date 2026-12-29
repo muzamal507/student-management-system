@@ -161,7 +161,7 @@
         // =====================================
         // 2. Initialize DataTable with AJAX
         // =====================================
-        const table = $('#users-table').DataTable({
+        let table = $('#users-table').DataTable({
             ajax: {
                 url: "{{ route('students.data') }}",
                 type: "GET",
@@ -273,10 +273,7 @@
                     }
                 },
                 error: function (xhr) {
-                    alert(
-                        xhr.responseJSON?.message ||
-                        "Status update failed!"
-                    );
+                    alert(xhr.responseJSON?.message || "Status update failed!");
                 },
                 complete: function () {
                     button.prop('disabled', false);
