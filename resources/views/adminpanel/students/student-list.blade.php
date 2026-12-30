@@ -110,7 +110,7 @@
                   </div>
 
                     {{-- Student Table --}}
-                    <table id="users-table" class="table table-bordered table-striped table-hover w-100" aria-label="Users">
+                    <table id="users-table" class="table table-striped w-100" aria-label="Users">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -176,6 +176,9 @@
             },
             autoWidth: false,
             pageLength: 10,
+            createdRow: function (row) {
+                $(row).addClass('align-middle');
+            },
             lengthMenu: [10, 25, 50, 100],
             initComplete: function () {
                 $('.dt-length select')

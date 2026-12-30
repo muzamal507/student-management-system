@@ -1,4 +1,4 @@
-@php
+﻿@php
     use App\Enums\StudentStatusEnum;
     use App\Enums\GenderEnum;
 @endphp
@@ -9,7 +9,7 @@
 
 @section('content')
   @push('styles')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/css/tabulator_bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.bootstrap5.min.css">
   @endpush
 
     <div class="app-content">
@@ -42,7 +42,28 @@
                             Print
                         </button>
                     </div>
-                    <div id="users-table" aria-label="Users"></div>
+                        <div class="table-responsive">
+                            <table id="users-table" class="table table-striped w-100" aria-label="Users">
+                            <thead>
+                                <tr>
+                                    <th style="width: 10px">#</th>
+                                    <th>Student Name</th>
+                                    <th>Father Name</th>
+                                    <th>Roll Number</th>
+                                    <th>Registration Number</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Class</th>
+                                    <th>Gender</th>
+                                    <th>Status</th>
+                                    <th>Admission Date</th>
+                                    <th>Delete at</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            </table>
+                        </div>
                     <div id="table-pagination" class="d-flex flex-wrap gap-2 justify-content-end mt-2"></div>
                 </div>
             </div>
@@ -50,249 +71,149 @@
     </div>
 @endsection
 @push('scripts')
-  
-  <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/js/tabulator.min.js"></script>
 
-  <script>   
-    document.addEventListener('DOMContentLoaded', function () {
-        const table = new Tabulator('#users-table', {
+  <script src="https://cdn.datatables.net/2.2.2/js/dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/2.2.2/js/dataTables.bootstrap5.min.js"></script>
 
-        // Load only trashed students
-        ajaxURL: "{{ route('student.trash.data') }}",
-
-        ajaxConfig: {
-            method: "GET",
-            headers: {
-                "Accept": "application/json"
-            }
-        },
-
-        ajaxResponse: function (url, params, response) {
-            console.log("Trashed Students Response:", response);
-
-            return response.data;
-        },
-
-        index: "id",
-        layout: "fitColumns",
-
-        pagination: true,
-        paginationMode: "local",
-        paginationSize: 10,
-        paginationSizeSelector: [10, 25, 50, 100],
-        initComplete: function () {
-            $('.dt-length select')
-                .removeClass('form-select')
-                .addClass('form-control')
-                .css({ width: 'auto', minWidth: '55px', paddingRight: '1.75rem' });
-        },
-
-        movableColumns: true,
-
-          columns: [
-              // Serial Number
-              {
-                  title: "#",
-                  formatter: "rownum",
-                  width: 60,
-                  hozAlign: "center"
-              },
-              // Student Name
-              {
-                  title: "Student Name",
-                  field: "student_name"
-              },
-
-              // Father Name
-              {
-                  title: "Father Name",
-                  field: "father_name"
-              },
-
-              // Roll Number
-              {
-                  title: "Roll Number",
-                  field: "roll_number"
-              },
-
-              // Registration Number
-              {
-                  title: "Registration Number",
-                  field: "registration_number"
-              },
-
-              // Email
-              {
-                  title: "Email",
-                  field: "email"
-              },
-
-              // Phone
-              {
-                  title: "Phone",
-                  field: "phone_number"
-              },
-
-              // Class
-              {
-                  title: "Class",
-                  field: "class_name"
-              },
-
-              // Gender
-              {
-                  title: "Gender",
-                  field: "gender"
-              },
-
-              // Status
-              {
-                  title: "Status",
-                  field: "status",
-                  hozAlign: "center",
-
-                  formatter: function (cell) {
-                      const status = cell.getValue();
-                      const badge = document.createElement("span");
-
-                      badge.className = "badge " + (status === "active" ? "text-bg-success" : "text-bg-danger");
-                      badge.textContent = status;
-
-                      return badge;
-                  }
-              },
-              // Admission Date
-              {
-                  title: "Admission Date",
-                  field: "admission_date"
-              },
-
-              {
-                  title: "Delete at",
-                  field: "deleted_at"
-              },
-
-              // Action Buttons              
+  <script>
+    $(document).ready(function () {
+        const table = $('#users-table').DataTable({
+            ajax: {
+                url: "{{ route('student.trash.data') }}",
+                type: "GET",
+                dataSrc: function (response) {
+                    console.log("Trashed Students Response:", response);
+                    return response.data || [];
+                },
+                error: function (xhr, error, thrown) {
+                    console.error("Students loading error:", error, thrown);
+                }
+            },
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+            createdRow: function (row) {
+                $(row).addClass('align-middle');
+            },
+            initComplete: function () {
+                $('.dt-length select')
+                    .removeClass('form-select')
+                    .addClass('form-control')
+                    .css({ width: 'auto', minWidth: '75px', paddingRight: '1.75rem' });
+            },
+            columns: [
                 {
-                    title: "Actions",
-                    field: "id",
-                    hozAlign: "center",
-                    headerSort: false,
-                    width: 90,
-
-                    formatter: function (cell) {
-                        const id = cell.getValue();
-                        const wrapper = document.createElement("div");
-
-                        wrapper.className = "d-flex gap-1 justify-content-center";
-
-                        // Restore Button
-                        const restoreBtn = document.createElement("button");
-
-                        restoreBtn.type = "button";
-                        restoreBtn.className = "btn btn-sm btn-success";
-                        restoreBtn.innerHTML = '<i class="bi bi-arrow-counterclockwise"></i>';
-                        restoreBtn.title = "Restore Student";
-
-                        restoreBtn.addEventListener("click", function () {
-
-                            showConfirm(
-                                'Do you want to restore this student?',
-                                function () {
-                                    $.ajax({
-                                        url: "{{ url('/student') }}/" + id + "/restore",
-                                        type: "GET",
-                                        success: function (response) {
-                                            if (response.success) {
-                                                cell.getRow().delete();
-                                                showToast(
-                                                    response.message || 'Operation completed successfully!',
-                                                    'success'
-                                                );
-                                            }
-                                        },
-                                        error: function (xhr) {
-                                            showToast(
-                                                xhr.responseJSON?.message || 'Unable to restore student.',
-                                                'error'
-                                            );
-                                        }
-                                    });
-                                },
-                                "Restore"
-                            );
-                        });
-
-                        // Permanent Delete Button
-                        const deleteBtn = document.createElement("button");
-
-                        deleteBtn.type = "button";
-                        deleteBtn.className = "btn btn-sm btn-danger";
-                        deleteBtn.innerHTML = '<i class="bi bi-trash"></i>';
-                        deleteBtn.title = "Permanent Delete";
-
-                        deleteBtn.addEventListener("click", function () {
-                            
-                            showConfirm(
-                                'Are you sure? This student will be permanently deleted!',
-
-                                function () {
-
-                                    $.ajax({
-                                        url: "{{ url('/student') }}/" + id + "/forceDelete",
-                                        type: "GET",
-                                        success: function (response) {
-                                            if (response.success) {
-                                                cell.getRow().delete();
-                                                showToast(
-                                                    response.message || 'Operation completed successfully!',
-                                                    'success'
-                                                );
-                                            }
-                                        },
-                                        error: function (xhr) {
-                                            showToast(
-                                                xhr.responseJSON?.message || 'Unable to delete student!',
-                                                'error'
-                                            );
-                                        }
-                                    });
-                                },
-                                "Force Delete"
-                            );
-                        });
-
-                        wrapper.appendChild(restoreBtn);
-                        wrapper.appendChild(deleteBtn);
-
-                        return wrapper;
+                    data: null,
+                    orderable: false,
+                    searchable: false,
+                    className: "text-center",
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }
+                },
+                { data: "student_name" },
+                { data: "father_name" },
+                { data: "roll_number" },
+                { data: "registration_number" },
+                { data: "email" },
+                { data: "phone_number" },
+                { data: "class_name" },
+                { data: "gender" },
+                {
+                    data: "status",
+                    className: "text-center",
+                    render: function (status) {
+                        const badgeClass = status === "active" ? "text-bg-success" : "text-bg-danger";
+                        return '<span class="badge ' + badgeClass + '">' + status + '</span>';
+                    }
+                },
+                { data: "admission_date" },
+                { data: "deleted_at" },
+                {
+                    data: "id",
+                    orderable: false,
+                    searchable: false,
+                    className: "text-center",
+                    render: function (id) {
+                        return '<div class="d-flex gap-1 justify-content-center">' +
+                            '<button type="button" class="btn btn-sm btn-success restore-student-btn" data-id="' + id + '" title="Restore Student"><i class="bi bi-arrow-counterclockwise"></i></button>' +
+                            '<button type="button" class="btn btn-sm btn-danger force-delete-student-btn" data-id="' + id + '" title="Permanent Delete"><i class="bi bi-trash"></i></button>' +
+                            '</div>';
                     }
                 }
-          ]
-      });
+            ]
+        });
 
-        // AJAX Error
-        table.on("dataLoadError", function (error) {
-            console.error("Students loading error:", error);
+        // Restore Student AJAX
+        $('#users-table').on('click', '.restore-student-btn', function () {
+            const button = $(this);
+            const id = button.data('id');
+            const row = table.row(button.closest('tr'));
+
+            showConfirm(
+                'Do you want to restore this student?',
+
+                function () {
+                    $.ajax({
+                        url: "{{ url('/student') }}/" + id + "/restore",
+                        type: "GET",
+                        success: function (response) {
+                            if (response.success) {
+                                row.remove().draw(false);
+                                showToast(
+                                    response.message || 'Operation completed successfully!',
+                                    'success'
+                                );
+                            }
+                        },
+                        error: function (xhr) {
+                            alert(xhr.responseJSON?.message || "Unable to restore student.");
+                        }
+                    });
+                },
+                "Restore"
+            );
+        });
+
+        // Permanent Delete Student AJAX
+        $('#users-table').on('click', '.force-delete-student-btn', function () {
+            const button = $(this);
+            const id = button.data('id');
+            const row = table.row(button.closest('tr'));
+
+            showConfirm(
+                'Are you sure? This student will be permanently deleted!',
+
+                function () {
+
+                    $.ajax({
+                        url: "{{ url('/student') }}/" + id + "/forceDelete",
+                        type: "GET",
+                        success: function (response) {
+                            if (response.success) {
+                                row.remove().draw(false);
+                                showToast(
+                                    response.message || 'Operation completed successfully!',
+                                    'success'
+                                );
+                            }
+                        },
+                        error: function (xhr) {
+                            showToast(
+                                xhr.responseJSON?.message || 'Unable to delete student.',
+                                    'error'
+                                );
+                        }
+                    });
+                },
+                "Permanent Delete"
+            );
         });
 
         // Global Search
-        document.getElementById("table-filter").addEventListener("input", function () {
-            const value = this.value;
-            if (value) {
-                table.setFilter(function (data) {
-                    return Object.values(data).some(function (item) {
-                        return String(item ?? "").toLowerCase().includes(value.toLowerCase());
-                    });
-                });
-            } else {
-                table.clearFilter();
-            }
+        $('#table-filter').on('input', function () {
+            table.search(this.value).draw();
         });
-
-        document.getElementById('export-csv').addEventListener('click', () => table.download('csv', 'users.csv'));
-        document.getElementById('export-json').addEventListener('click', () => table.download('json', 'users.json'));
-        document.getElementById('print-table').addEventListener('click', () => table.print(false, true));
     });
   </script>
 
