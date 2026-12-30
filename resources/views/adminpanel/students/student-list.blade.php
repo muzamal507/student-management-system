@@ -1,4 +1,4 @@
-@php
+﻿@php
     use App\Enums\StudentStatusEnum;
     use App\Enums\GenderEnum;
 @endphp
@@ -52,7 +52,7 @@
                               {{-- Gender --}}
                               <div class="col-md-2">
                                   <label class="form-label">Gender</label>
-                                  <select id="gender" class="form-select">
+                                  <select id="gender" class="form-control">
                                       <option value="">All Gender</option>
                                       <option value="male">Male</option>
                                       <option value="female">Female</option>
@@ -62,7 +62,7 @@
                               {{-- Status --}}
                               <div class="col-md-2">
                                   <label class="form-label">Status</label>
-                                  <select id="status" class="form-select">
+                                  <select id="status" class="form-control">
                                       <option value="">All Status</option>
                                       <option value="active">Active</option>
                                       <option value="inactive">Inactive</option>
@@ -109,28 +109,26 @@
                       </div>
                   </div>
 
-                  {{-- Student Table --}}
-                  <div class="table-responsive">
-                      <table id="users-table" class="table table-bordered table-striped table-hover w-100" aria-label="Users">
-                          <thead>
-                              <tr>
-                                  <th>#</th>
-                                  <th>Picture</th>
-                                  <th>Name</th>
-                                  <th>Roll No.</th>
-                                  <th>Reg. No.</th>
-                                  <th>Email</th>
-                                  <th>Phone</th>
-                                  <th>Class</th>
-                                  <th>Gender</th>
-                                  <th>Status</th>
-                                  <th>Adm. Date</th>
-                                  <th>Actions</th>
-                              </tr>
-                          </thead>
-                          <tbody></tbody>
-                      </table>
-                  </div>
+                    {{-- Student Table --}}
+                    <table id="users-table" class="table table-bordered table-striped table-hover w-100" aria-label="Users">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Picture</th>
+                                <th>Name</th>
+                                <th>Roll No.</th>
+                                <th>Reg. No.</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Class</th>
+                                <th>Gender</th>
+                                <th>Status</th>
+                                <th>Adm. Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -176,14 +174,19 @@
                     console.error("Students loading error:", error, thrown);
                 }
             },
+            autoWidth: false,
             pageLength: 10,
             lengthMenu: [10, 25, 50, 100],
+            initComplete: function () {
+                $('.dt-length select')
+                    .removeClass('form-select')
+                    .addClass('form-control')
+                    .css({ width: 'auto', minWidth: '55px', paddingRight: '1.75rem' });
+            },
             columns: [
                 // Serial Number
                 {
                     data: null,
-                    orderable: false,
-                    searchable: false,
                     className: "text-center",
                     render: function (data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
@@ -257,28 +260,38 @@
 
             button.prop('disabled', true);
 
-            $.ajax({
-                url: "{{ url('/student') }}/" + id + "/change-status",
-                type: "PATCH",
-                data: {
-                    status: newStatus
+            showConfirm(
+                'Do you want to change status?',
+
+                function () {
+                    $.ajax({
+                        url: "{{ url('/student') }}/" + id + "/change-status",
+                        type: "PATCH",
+                        data: {
+                            status: newStatus
+                        },
+                        success: function (response) {
+                            if (response.success) {
+                                showToast(
+                                    response.message || 'Operation completed successfully!',
+                                    'success'
+                                );
+                                table.ajax.reload(null, false);
+                            }
+                        },
+                        error: function (xhr) {
+                            showToast(
+                                xhr.responseJSON?.message || 'Status update failed!',
+                                'error'
+                            );
+                        },
+                        complete: function () {
+                            button.prop('disabled', false);
+                        }
+                    });
                 },
-                success: function (response) {
-                    if (response.success) {
-                        showToast(
-                            response.message || 'Operation completed successfully!',
-                            'success'
-                        );
-                        table.ajax.reload(null, false);
-                    }
-                },
-                error: function (xhr) {
-                    alert(xhr.responseJSON?.message || "Status update failed!");
-                },
-                complete: function () {
-                    button.prop('disabled', false);
-                }
-            });
+                "Change Status"
+            );
         });
 
         // =====================================
@@ -289,26 +302,32 @@
             const id = button.data('id');
             const row = table.row(button.closest('tr'));
 
-            $.ajax({
-                url: "{{ url('/student') }}/" + id + "/trash",
-                type: "GET",
-                success: function (response) {
-                    if (response.success) {
-                        row.remove().draw(false);
-                        showToast(
-                            response.message || 'Operation completed successfully!',
-                            'success'
-                        );
-                        alert(response.message);
-                    }
+            showConfirm(
+                'Do you want to restore this student?',
+
+                function () {
+                    $.ajax({
+                        url: "{{ url('/student') }}/" + id + "/trash",
+                        type: "GET",
+                        success: function (response) {
+                            if (response.success) {
+                                row.remove().draw(false);
+                                showToast(
+                                    response.message || 'Operation completed successfully!',
+                                    'success'
+                                );
+                            }
+                        },
+                        error: function (xhr) {
+                            showAlert(
+                                xhr.responseJSON?.message || 'Something went wrong!',
+                                'error'
+                            );
+                        }
+                    });
                 },
-                error: function (xhr) {
-                    alert(
-                        xhr.responseJSON?.message ||
-                        "Something went wrong!"
-                    );
-                }
-            });
+                'Soft Delete'
+            );
         });
 
         // Excel Export

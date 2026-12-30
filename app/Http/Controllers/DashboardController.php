@@ -10,7 +10,7 @@ class DashboardController extends Controller
     public function index()
     {
         // Total students (trashed records excluded)
-        $totalStudents = Student::count();
+        $totalStudents = Student::withTrashed()->count();
 
         // Active students
         $activeStudents = Student::where('status', 'active')->count();

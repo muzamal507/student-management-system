@@ -83,7 +83,7 @@
                                     <span class="input-group-text" id="inputGroupPrepend">@</span>
                                     <input type="email" name="email" value="{{ old('email') }}"
                                            class="form-control @error('email') is-invalid @enderror"
-                                           id="emailAddress" aria-describedby="inputGroupPrepend" required />
+                                           id="emailAddress" required />
                                     @error('email')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -94,7 +94,8 @@
                                 <label for="status" class="form-label">
                                     Status <span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select @error('status') is-invalid @enderror" name="status" id="status" required>
+                                <select class="form-control @error('status') is-invalid @enderror" name="status" id="status" required>
+                                    <option value="">Choose&hellip;</option>
                                     @foreach (StudentStatusEnum::cases() as $status)
                                         <option value="{{ $status->value }}" {{ old('status') == $status->value ? 'selected' : '' }}>
                                             {{ ucfirst($status->value) }}
@@ -110,7 +111,8 @@
                                 <label for="gender" class="form-label">
                                     Gender<span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select @error('gender') is-invalid @enderror" name="gender" id="gender" required>
+                                <select class="form-control @error('gender') is-invalid @enderror" name="gender" id="gender" required>
+                                    <option value="">Choose&hellip;</option>
                                     @foreach (GenderEnum::cases() as $gender)
                                         <option value="{{ $gender->value }}" {{ old('gender') == $gender->value ? 'selected' : '' }}>
                                             {{ ucfirst($gender->value) }}
@@ -126,7 +128,7 @@
                                 <label for="className" class="form-label">
                                     Class Name<span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select @error('class_name') is-invalid @enderror" name="class_name" id="className" required>
+                                <select class="form-control" name="class_name" id="className" required>
                                     <option value="">Choose&hellip;</option>
                                     @for ($i = 1; $i <= 10; $i++)
                                         <option value="{{ $i }}" {{ old('class_name') == $i ? 'selected' : '' }}>
@@ -202,14 +204,11 @@
 
             Array.from(forms).forEach(form => {
                 form.addEventListener('submit', event => {
-
                     if (!form.checkValidity()) {
                         event.preventDefault();
                         event.stopPropagation();
                     }
-
                     form.classList.add('was-validated');
-
                 }, false);
             });
         })();

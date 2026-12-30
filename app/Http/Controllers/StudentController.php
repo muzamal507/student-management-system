@@ -240,7 +240,7 @@ class StudentController extends Controller
                 'admission_date',
                 'deleted_at'
             )->latest()->get();
-
+                
         return response()->json([
             'data' => $students
         ]);

@@ -87,20 +87,50 @@
 
         </div>
 
-        {{-- Bootstrap Toast Container --}}
+        {{-- AdminLTE Toast Container --}}
         <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;">
-            <div id="appToast" class="toast align-items-center border-0" role="alert"
-                aria-live="assertive" aria-atomic="true">
-        
-                <div class="d-flex">
-                    <div class="toast-body" id="appToastMessage">
-                        Notification message
-                    </div>
-        
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
-                        data-bs-dismiss="toast" aria-label="Close">
+            <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="toast-header">
+                    <i id="appToastIcon" class="bi bi-bell-fill me-2" aria-hidden="true"></i>
+                    <strong class="me-auto" id="appToastTitle">AdminLTE</strong>
+                    <small class="text-body-secondary" id="appToastTime">1 mins ago</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close">
                     </button>
                 </div>
+                <div class="toast-body" id="appToastMessage">
+                    Notification message
+                </div>
+            </div>
+        </div>
+
+        {{-- AdminLTE Confirmation Modal --}}
+        <div class="modal fade" id="confirmationModal" tabindex="-1" saria-labelledby="confirmationModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmationModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                            Confirm Action
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body" id="confirmationMessage">
+                        Are you sure you want to continue?
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="button" class="btn btn-danger" id="confirmActionBtn">
+                            Yes, Continue
+                        </button>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -130,73 +160,115 @@
             });
         </script>
 
-        <script>
+        <script> 
             window.showToast = function (message, type = 'success') {
-        
+
                 const toastElement = document.getElementById('appToast');
                 const toastMessage = document.getElementById('appToastMessage');
-        
+                const toastTitle = document.getElementById('appToastTitle');
+                const toastIcon = document.getElementById('appToastIcon');
+                const toastTime = document.getElementById('appToastTime');
+
                 if (!toastElement || !toastMessage) return;
-        
-                // Remove previous colors
-                toastElement.classList.remove(
-                    'text-bg-success',
-                    'text-bg-danger',
-                    'text-bg-warning',
-                    'text-bg-info'
-                );
-        
-                // Set toast color
-                const colors = {
-                    success: 'text-bg-success',
-                    error: 'text-bg-danger',
-                    danger: 'text-bg-danger',
-                    warning: 'text-bg-warning',
-                    info: 'text-bg-info'
+
+                // Toast configurations
+                const configurations = {
+                    success: {
+                        title: 'Success',
+                        icon: 'bi bi-check-circle-fill text-success'
+                    },
+
+                    error: {
+                        title: 'Error',
+                        icon: 'bi bi-x-circle-fill text-danger'
+                    },
+
+                    danger: {
+                        title: 'Error',
+                        icon: 'bi bi-x-circle-fill text-danger'
+                    },
+
+                    warning: {
+                        title: 'Warning',
+                        icon: 'bi bi-exclamation-triangle-fill text-warning'
+                    },
+
+                    info: {
+                        title: 'Information',
+                        icon: 'bi bi-info-circle-fill text-info'
+                    }
                 };
-        
-                toastElement.classList.add(colors[type] || colors.success);
+
+                const config = configurations[type] || configurations.success;
+
+                // Set title, icon and message
+                toastTitle.textContent = config.title;
+                toastIcon.className = config.icon + ' me-2';
                 toastMessage.textContent = message;
-        
-                // Show toast
+                toastTime.textContent = 'Just now';
+
+                // Show Toast
                 const toast = bootstrap.Toast.getOrCreateInstance(toastElement, {
-                    delay: 3500
+                    delay: 2000,
+                    autohide: true
                 });
-        
+
                 toast.show();
             };
+
+            window.showConfirm = function (message, callback, buttonText = 'Yes, Continue') {
+
+                const modalElement = document.getElementById('confirmationModal');
+                const messageElement = document.getElementById('confirmationMessage');
+                const confirmButton = document.getElementById('confirmActionBtn');
+
+                messageElement.textContent = message;
+                confirmButton.textContent = buttonText;
+                const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+                // Remove previous click handlers
+                confirmButton.onclick = function () {
+                    modal.hide();
+                    if (typeof callback === 'function') {
+                        callback();
+                    }
+                };
+
+                modal.show();
+            };
         </script>
+        
         @if(session('success'))
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
                     showToast(@json(session('success')), 'success');
                 });
             </script>
-            @endif
+        @endif
             
-            @if(session('error'))
-                <script>
-                    document.addEventListener('DOMContentLoaded', function () {
-                        showToast(@json(session('error')), 'error');
-                    });
-                </script>
-            @endif
-            
-            @if(session('warning'))
-                <script>
-                    document.addEventListener('DOMContentLoaded', function () {
-                        showToast(@json(session('warning')), 'warning');
-                    });
-                </script>
-            @endif
-            
-            @if(session('info'))
-                <script>
-                    document.addEventListener('DOMContentLoaded', function () {
-                        showToast(@json(session('info')), 'info');
-                    });
-                </script>
-            @endif
+        @if(session('error'))
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    showToast(@json(session('error')), 'error');
+                });
+            </script>
+        @endif
+        
+        @if(session('warning'))
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    showToast(@json(session('warning')), 'warning');
+                });
+            </script>
+        @endif
+        
+        @if(session('info'))
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    showToast(@json(session('info')), 'info');
+                });
+            </script>
+        @endif
     
         @stack('scripts')
 

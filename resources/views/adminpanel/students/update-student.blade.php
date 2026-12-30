@@ -66,7 +66,8 @@
                                 <label for="status" class="form-label">
                                     Status<span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select" name="status" id="status" required>
+                                <select class="form-control" name="status" id="status" required>
+                                    <option value="">Choose&hellip;</option>
                                     @foreach (StudentStatusEnum::cases() as $status)
                                         <option value="{{ $status->value }}" {{ old('status', $student->status) == $status->value ? 'selected' : '' }}>
                                             {{ ucfirst($status->value) }}
@@ -79,7 +80,8 @@
                                 <label for="gender" class="form-label">
                                     Gender<span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select" name="gender" id="gender" required>
+                                <select class="form-control" name="gender" id="gender" required>
+                                    <option value="">Choose&hellip;</option>
                                     @foreach (GenderEnum::cases() as $gender)
                                         <option value="{{ $gender->value }}"
                                             {{ old('gender', $student->gender) == $gender->value ? 'selected' : '' }}>
@@ -93,7 +95,8 @@
                                 <label for="className" class="form-label">Class Name
                                     <span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select" name="class_name" id="className" required>                                
+                                <select class="form-control" name="class_name" id="className" required>
+                                    <option value="">Choose&hellip;</option>
                                     @for ($i = 1; $i <= 10; $i++)
                                         <option value="{{ $i }}" {{ old('class_name', $student->class_name) == $i ? 'selected' : '' }}>
                                             Class {{ $i }}
